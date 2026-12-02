@@ -54,7 +54,7 @@ sup { font-size:5pt; line-height:0; vertical-align:super; color:var(--gold); fon
 /* bottom band on the marble (89.4 - 106.4 mm, above the bar of the frame, which starts at 106.75 mm): the dedication;
    the logo (right) with the בית הוראה line and its extensions beside it as its caption; the line for quantities at the
    foot of the band, centred on the page. A soft cream glow without an edge keeps the small text clear of the veins */
-.band { position:absolute; left:4.5mm; right:4.5mm; top:89.4mm; height:17mm; box-sizing:border-box; padding-top:1mm;
+.band { position:absolute; left:4.5mm; right:4.5mm; top:89.4mm; height:17mm; box-sizing:border-box; padding-top:0.6mm;
         display:flex; flex-direction:column; align-items:center; justify-content:space-between;
         background:radial-gradient(ellipse 60% 62% at 50% 52%, rgba(253,249,238,.92) 0%, rgba(253,249,238,.75) 55%, rgba(253,249,238,0) 100%); }
 /* without a dedication the logo block and the quantities line stand in the middle of the band */
@@ -66,20 +66,25 @@ sup { font-size:5pt; line-height:0; vertical-align:super; color:var(--gold); fon
 /* the logo and the בית הוראה line on a light banner that fades out to both sides (like the good-advice band, lighter) */
 .org { align-self:stretch; display:flex; align-items:center; justify-content:center; gap:1.4mm; padding:0.7mm 0;
        background:linear-gradient(to right, rgba(232,216,178,0), rgba(232,216,178,.42) 18%, rgba(232,216,178,.42) 82%, rgba(232,216,178,0)); }
-.org img { height:9mm; display:block; }
+/* logo-color-short.png = logo-color.png without the two small lines of the presidency under it (not legible in print,
+   rows 822 - 912 cut off), so the logo is larger in the same height, as high as the block of the line beside it */
+.org img { height:9.2mm; display:block; }
 .org .sep { align-self:stretch; border-right:0.15mm solid var(--gold); margin:0.6mm 0; opacity:.7; }
 /* left of the logo, after a rule: the בית הוראה line with its number (larger, centred), a gold rule with "שלוחות הקו" in it,
    so it reads as the list of the extensions of that line, and the four extensions kept (1, 2, 3, 8) in two columns of two,
-   in letters as large as the room of the five removed extensions allows (items 6.3 pt over 4.2 pt, heading 5.8 over 4.8) */
+   in letters as large as the room of the five removed extensions allows (items 6.3 pt, the line 6.4 pt, the label 3.8 pt) */
 .ext { color:var(--ink); white-space:nowrap; }
-.ext-t { font-size:5.8pt; line-height:1; text-align:center; }
-.ext-s { display:flex; align-items:center; justify-content:center; gap:1mm; margin:0.35mm 0 0.3mm; font-size:4.6pt; line-height:1; color:var(--gold); font-weight:700; }
-.ext-s::before, .ext-s::after { content:""; width:0.7mm; height:0.7mm; background:var(--gold); transform:rotate(45deg); }
+.ext-t { font-size:6.4pt; line-height:1; text-align:center; }
+/* "שלוחות הקו" smaller than the line above it, between two gold diamonds centred on the letters. Chromium rounds the
+   baseline and every box to whole px (0.26 mm), so diamonds drawn as boxes beside the text drift up to 0.13 mm against
+   the letters; the label and its diamonds are therefore drawn together in one SVG (script below), where nothing is rounded */
+.ext-s { margin:0.35mm 0 0.3mm; font-size:3.8pt; line-height:1; color:var(--gold); font-weight:700; }
+.ext-s svg { display:block; margin:0 auto; overflow:visible; fill:var(--gold); }
 .ext-t b { color:var(--wine); }
 .ext ol { list-style:none; margin:0; padding:0; display:grid; grid-template-rows:repeat(2, auto); grid-auto-flow:column;
           justify-content:center; column-gap:3.4mm; row-gap:0.15mm; font-size:6.3pt; line-height:1.08; text-align:right; }
 .ext li b { display:inline-block; min-width:1.8mm; font-weight:700; color:var(--gold); margin-left:0.5mm; text-align:center; }
-.qty { white-space:nowrap; font-size:4pt; line-height:1; color:var(--ink); }
+.qty { white-space:nowrap; font-size:5.2pt; line-height:1; color:var(--ink); }
 .qty b { color:var(--wine); }
 </style></head><body>
 <div class="page">
@@ -110,7 +115,7 @@ sup { font-size:5pt; line-height:0; vertical-align:super; color:var(--gold); fon
   <div class="band">
     <div class="ded">לעילוי נשמת <strong>אליהו ז״ל</strong> בן יבדלחט״א חיים מאיר־עזריאל</div>
     <div class="org">
-      <img src="logo-color.png" alt="ברומו של עולם"><span class="sep"></span>
+      <img src="logo-color-short.png" alt="ברומו של עולם"><span class="sep"></span>
       <div class="ext"><div class="ext-t"><b>קו ׳בית הוראה׳ לתפילה וברכות:</b> 077.215.00.94</div>
         <div class="ext-s"><span>שלוחות הקו</span></div>
         <ol><li><b>1</b>שאלות בהלכה</li><li><b>2</b>שאלות בביאורי התפילה</li><li><b>3</b>ריתחא דאורייתא</li><li><b>8</b>זמני היום על פי ההלכה</li></ol></div>
@@ -155,6 +160,23 @@ const opts = new Map(location.hash.slice(1).split('&').filter(Boolean).map(kv =>
   const fit = () => { const k = Math.min(box.clientWidth * 0.94 / t.scrollWidth, box.clientHeight * 0.92 / t.scrollHeight);
     t.style.fontSize = (parseFloat(getComputedStyle(t).fontSize) * k).toFixed(2) + 'px'; };
   document.fonts.ready.then(() => { fit(); fit(); });
+})();
+(() => {
+  // "שלוחות הקו" between two gold diamonds, drawn in one SVG (nothing in it is rounded to whole px): the room between the
+  // ink of the letters and the tips of the diamonds (G) is the same on both sides, and the middle of the diamonds is the
+  // middle of the letters. INK_L / INK_R = from the ends of the advance of the text to its ink (left the ו, right the ש),
+  // BODY = middle of the letters above the baseline, all in em of the label, measured on the printed PDF
+  // (Guttman Drogolin Bold); R = half the diagonal of a diamond of 0.55 mm
+  const INK_L = 0.009, INK_R = 0.039, BODY = 0.298, mm = 96 / 25.4, G = 0.8 * mm, R = 0.389 * mm, NS = 'http://www.w3.org/2000/svg';
+  const box = document.querySelector('.ext-s'), label = box.textContent.trim(), em = parseFloat(getComputedStyle(box).fontSize);
+  const svg = document.createElementNS(NS, 'svg'), t = document.createElementNS(NS, 'text');
+  t.textContent = label; svg.appendChild(t); box.replaceChildren(svg);
+  const w = t.getComputedTextLength(), il = INK_L * em, ir = INK_R * em;
+  const W = w - il - ir + 2 * (G + 2 * R), H = em, base = 0.8 * em;   // a line box of one em, the baseline 0.8 em down
+  t.setAttribute('x', 2 * R + G - il + w / 2); t.setAttribute('y', base); t.setAttribute('text-anchor', 'middle');
+  const cy = base - BODY * em, dm = cx => `M${cx - R},${cy}L${cx},${cy - R}L${cx + R},${cy}L${cx},${cy + R}Z`;
+  [R, W - R].forEach(cx => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', dm(cx)); svg.appendChild(p); });
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 })();
 </script>
 </body></html>
